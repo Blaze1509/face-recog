@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Register</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Register</h1>
+
+    <label>Name:</label>
+    <input id="name" placeholder="Alice" />
+
+    <div style="margin-top:12px">
+      <video id="video" autoplay playsinline width="360" height="270"></video>
+    </div>
+
+    <button id="btn">Capture & Register</button>
+
+    <pre id="out"></pre>
+  </div>
+
+  <script type="module">
+    import { initCamera, captureImageBlob } from './camera.js';
+    initCamera('video');
+
+    const out = document.getElementById('out');
+    document.getElementById('btn').onclick = async () => {
+      const name = document.getElementById('name').value.trim();
+      if(!name) return alert('Enter a name');
+      const blob = await captureImageBlob();
+      const fd = new FormData();
+      fd.append('name', name);
+      fd.append('file', blob, 'capture.jpg');
+      const res = await fetch('http://127.0.0.1:8000/register', { method: 'POST', body: fd });
+      const j = await res.json();
+      out.textContent = JSON.stringify(j, null, 2);
+    };
+  </script>
+</body>
+</html>
